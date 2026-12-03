@@ -1,0 +1,18 @@
+# 비밀값이 들어 있는 환경변수 파일 (절대 커밋하지 않음)
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Frontend (4단계)
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo

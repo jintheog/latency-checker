@@ -1,0 +1,24 @@
+# WAS 서버용 (Spring Boot). was-1, was-2 두 서버에서 똑같이 실행하고, .env 의 WAS_HOSTNAME 만 다르게 준다.
+#
+# 서버에서 실행 (저장소를 clone 한 뒤):
+#   cd deploy/was
+#   cp .env.example .env   # 값을 채운다
+#   docker compose up -d --build
+#
+# 이미지는 서버에서 소스로 직접 빌드한다(build).
+# CI/CD 단계에서는 GitHub Actions 가 만든 이미지를 내려받는 방식(image)으로 바꿀 예정이다.
+#
+# 보안: 8080 포트는 Internal LB 에서만 접속할 수 있게 보안 그룹에서 막는다.
+
+services:
+  was:
+    build: ../../backend
+    image: latency-checker-was:local
+    container_name: latency-was
+    restart: unless-stopped
+    # 측정 기록의 measured_by 와 Redis 락 주인 표시에 쓰인다. 서버마다 다르게 (was-1 / was-2)
+    hostname: ${WAS_HOSTNAME:?.env 에 WAS_HOSTNAME 을 넣으세요 (was-1 또는 was-2)}
+    # DB_HOST, REDIS_HOST, 비밀번호 등은 전부 .env 에서 컨테이너 환경변수로 넘긴다
+    env_file: .env
+    ports:
+      - "8080:8080"

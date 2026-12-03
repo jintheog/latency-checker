@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: latency-checker
+
+  # 로컬 개발 편의: 프로젝트 루트의 .env 파일을 설정값으로 읽어 온다.
+  # - optional: 파일이 없어도 에러가 나지 않음 (서버에서는 .env 없이 실제 환경변수를 씀)
+  # - 실제 OS 환경변수가 있으면 .env 보다 환경변수가 우선한다.
+  # - backend/ 에서 실행하면 ../.env, 루트에서 실행하면 .env 를 찾는다.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  # DB 접속 정보는 전부 환경변수로 받는다 (하드코딩 금지)
+  # 시간대: DB 의 DATETIME 컬럼은 전부 UTC 로 저장한다.
+  #   - connectionTimeZone=UTC: JDBC 드라이버가 시각을 UTC 로 주고받는다
+  #   - forceConnectionTimeZoneToSession=true: MySQL 접속 세션의 시간대도 UTC 로 맞춘다
+  #     (CURRENT_TIMESTAMP 같은 DB 기본값도 UTC 로 들어가게 하기 위함)
+  #   서버(JVM)나 MySQL 의 시간대가 무엇이든 결과가 같아진다.
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  # 테이블 구조와 시드 데이터는 Flyway 가 관리한다 (src/main/resources/db/migration)
+  #   - V1__init_schema.sql  : 버전 마이그레이션. DB 마다 딱 한 번 실행된다.
+  #   - R__seed_regions.sql  : 반복 마이그레이션. 파일 내용이 바뀌었을 때만 다시 실행된다.
+  #   어디까지 적용했는지는 DB 의 flyway_schema_history 테이블에 기록된다.
+  #   별도 설정 없이 기본값을 쓴다. baseline-on-migrate 는 일부러 끈 상태(기본값 false)로 둔다:
+  #   Flyway 기록이 없는데 테이블이 있는 DB(= 잘못 연결된 DB일 수 있음)에 붙으면, 조용히 넘어가지 않고
+  #   에러를 내며 시작을 멈춘다. (기존 로컬 DB 는 이미 baseline 처리를 마쳤다)
+
+  # Redis 접속 정보도 전부 환경변수로 받는다 (쿨다운, 결과 캐시, 스케줄러 락에 사용)
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      timeout: 2s
+
+  jpa:
+    hibernate:
+      # 테이블은 Flyway 가 만들고, JPA 는 엔티티와 테이블이 맞는지 검사만 한다.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        # Hibernate 가 시각(Instant)을 DB 에 쓰고 읽을 때 UTC 기준으로 변환한다
+        jdbc:
+          time_zone: UTC
+
+server:
+  # 로컬에서 WAS 2대를 흉내 낼 때 SERVER_PORT=8081 처럼 바꿔서 하나 더 띄울 수 있다.
+  port: ${SERVER_PORT:8080}
+
+# ---- 이 앱 고유 설정 (비밀값이 아니라서 기본값을 둔다. 환경변수로 덮어쓸 수 있다) ----
+measurement:
+  # 수동 측정(POST /api/measurements) 후 다음 수동 측정까지 기다려야 하는 시간
+  cooldown: ${MEASUREMENT_COOLDOWN:30s}
+  scheduler:
+    # false 면 자동 측정을 하지 않는다 (테스트 등)
+    enabled: ${MEASUREMENT_SCHEDULER_ENABLED:true}
+    # 초 분 시 일 월 요일 → 매시 0, 10, 20 ... 50분 0초 (모든 WAS 가 같은 시각에 깨어난다)
+    cron: ${MEASUREMENT_SCHEDULER_CRON:0 */10 * * * *}
+    # 락을 잡은 서버가 락을 쥐고 있는 시간. 실행 간격(10분)보다 짧고, 서버 간 시계 차이보다 길어야 한다.
+    lock-ttl: ${MEASUREMENT_SCHEDULER_LOCK_TTL:5m}

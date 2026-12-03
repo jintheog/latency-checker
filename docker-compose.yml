@@ -1,5 +1,4 @@
-# 로컬 개발용 인프라 (DB 등)
-# - 3단계에서 Redis 를 추가합니다.
+# 로컬 개발용 인프라 (MySQL, Redis)
 # - 서버별 배포용 compose 파일은 5단계에서 deploy/ 폴더에 따로 만듭니다.
 #
 # 실행:  docker compose up -d
@@ -24,6 +23,23 @@ services:
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 쿨다운, 최근 결과 캐시, 스케줄러 락에 사용 (3단계)
+  # 데이터는 전부 잠깐 쓰고 버리는 값이라 볼륨(영구 저장)을 두지 않는다.
+  redis:
+    image: redis:7.4-alpine
+    container_name: latency-redis
+    # 비밀번호 없이는 접속할 수 없게 잠근다
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD} # 컨테이너 안에서 redis-cli 를 쓸 때 자동으로 비밀번호 사용
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 20

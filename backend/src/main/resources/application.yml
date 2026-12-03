@@ -23,6 +23,14 @@ spring:
     init:
       mode: always
 
+  # Redis 접속 정보도 전부 환경변수로 받는다 (쿨다운, 결과 캐시, 스케줄러 락에 사용)
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      timeout: 2s
+
   jpa:
     hibernate:
       # 테이블은 schema.sql 이 만들고, JPA 는 엔티티와 테이블이 맞는지 검사만 한다.
@@ -33,4 +41,17 @@ spring:
         format_sql: true
 
 server:
-  port: 8080
+  # 로컬에서 WAS 2대를 흉내 낼 때 SERVER_PORT=8081 처럼 바꿔서 하나 더 띄울 수 있다.
+  port: ${SERVER_PORT:8080}
+
+# ---- 이 앱 고유 설정 (비밀값이 아니라서 기본값을 둔다. 환경변수로 덮어쓸 수 있다) ----
+measurement:
+  # 수동 측정(POST /api/measurements) 후 다음 수동 측정까지 기다려야 하는 시간
+  cooldown: ${MEASUREMENT_COOLDOWN:30s}
+  scheduler:
+    # false 면 자동 측정을 하지 않는다 (테스트 등)
+    enabled: ${MEASUREMENT_SCHEDULER_ENABLED:true}
+    # 초 분 시 일 월 요일 → 매시 0, 10, 20 ... 50분 0초 (모든 WAS 가 같은 시각에 깨어난다)
+    cron: ${MEASUREMENT_SCHEDULER_CRON:0 */10 * * * *}
+    # 락을 잡은 서버가 락을 쥐고 있는 시간. 실행 간격(10분)보다 짧고, 서버 간 시계 차이보다 길어야 한다.
+    lock-ttl: ${MEASUREMENT_SCHEDULER_LOCK_TTL:5m}

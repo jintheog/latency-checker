@@ -2,7 +2,6 @@ package com.example.latencychecker.domain.measurement.controller;
 
 import com.example.latencychecker.domain.measurement.dto.MeasurementHistoryResponse;
 import com.example.latencychecker.domain.measurement.dto.MeasurementRunResponse;
-import com.example.latencychecker.domain.measurement.entity.TriggerType;
 import com.example.latencychecker.domain.measurement.service.MeasurementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -26,12 +25,12 @@ public class MeasurementController {
 
     /**
      * POST /api/measurements → 지금 바로 모든 리전 측정 (201 Created)
-     * TODO(3단계): Redis 쿨다운 30초, 쿨다운 중이면 429
+     * 직전 수동 측정 후 30초가 안 지났으면 429 + Retry-After 헤더
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MeasurementRunResponse measure() {
-        return measurementService.measure(TriggerType.MANUAL);
+        return measurementService.measureManually();
     }
 
     /** GET /api/measurements/latest → 가장 최근 측정 결과. 기록이 없으면 404 */

@@ -1,6 +1,7 @@
 package com.example.latencychecker.global.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,6 +16,14 @@ import java.util.Arrays;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    /** 429. 본문과 함께 "Retry-After: 남은 초" 헤더를 내려 준다 (프론트에서 남은 시간 표시에 사용) */
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ErrorResponse> handleTooManyRequests(TooManyRequestsException e) {
+        return ResponseEntity.status(e.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getRetryAfterSeconds()))
+                .body(new ErrorResponse(e.getStatus().value(), e.getMessage()));
+    }
 
     /** 서비스 코드에서 직접 던진 예상 가능한 실패. 예: 리전 없음(404), 잘못된 기간(400) */
     @ExceptionHandler(BusinessException.class)

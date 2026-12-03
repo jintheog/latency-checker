@@ -1,0 +1,45 @@
+package com.example.latencychecker.global.exception;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.util.Arrays;
+
+/**
+ * 모든 컨트롤러에서 발생한 예외를 한곳에서 받아 일정한 형식(ErrorResponse)으로 응답한다.
+ */
+@Slf4j
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    /** 요청 파라미터 타입이 맞지 않을 때. 예: /api/regions?provider=ORACLE */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        String message = e.getName() + " 값이 올바르지 않습니다: " + e.getValue();
+        Class<?> type = e.getRequiredType();
+        if (type != null && type.isEnum()) {
+            message += " (가능한 값: " + Arrays.toString(type.getEnumConstants()) + ")";
+        }
+        return respond(HttpStatus.BAD_REQUEST, message);
+    }
+
+    /** 위에서 처리하지 못한 나머지 예외. 내부 정보는 로그에만 남기고 응답에는 숨긴다. */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+        // 404(없는 주소), 405(지원하지 않는 메서드)처럼 Spring 이 상태 코드를 정해 둔 예외는 그 코드를 그대로 쓴다.
+        if (e instanceof org.springframework.web.ErrorResponse springError) {
+            HttpStatus status = HttpStatus.valueOf(springError.getStatusCode().value());
+            return respond(status, status.getReasonPhrase());
+        }
+        log.error("처리되지 않은 예외", e);
+        return respond(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다.");
+    }
+
+    private ResponseEntity<ErrorResponse> respond(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
+    }
+}

@@ -22,11 +22,13 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
-  # 테이블 생성(schema.sql)과 시드 데이터(data.sql)를 앱 시작 시 실행한다.
-  # 두 파일 모두 여러 번 실행해도 결과가 같도록(멱등) 작성되어 있다.
-  sql:
-    init:
-      mode: always
+  # 테이블 구조와 시드 데이터는 Flyway 가 관리한다 (src/main/resources/db/migration)
+  #   - V1__init_schema.sql  : 버전 마이그레이션. DB 마다 딱 한 번 실행된다.
+  #   - R__seed_regions.sql  : 반복 마이그레이션. 파일 내용이 바뀌었을 때만 다시 실행된다.
+  #   어디까지 적용했는지는 DB 의 flyway_schema_history 테이블에 기록된다.
+  #   별도 설정 없이 기본값을 쓴다. baseline-on-migrate 는 일부러 끈 상태(기본값 false)로 둔다:
+  #   Flyway 기록이 없는데 테이블이 있는 DB(= 잘못 연결된 DB일 수 있음)에 붙으면, 조용히 넘어가지 않고
+  #   에러를 내며 시작을 멈춘다. (기존 로컬 DB 는 이미 baseline 처리를 마쳤다)
 
   # Redis 접속 정보도 전부 환경변수로 받는다 (쿨다운, 결과 캐시, 스케줄러 락에 사용)
   data:
@@ -38,7 +40,7 @@ spring:
 
   jpa:
     hibernate:
-      # 테이블은 schema.sql 이 만들고, JPA 는 엔티티와 테이블이 맞는지 검사만 한다.
+      # 테이블은 Flyway 가 만들고, JPA 는 엔티티와 테이블이 맞는지 검사만 한다.
       ddl-auto: validate
     open-in-view: false
     properties:

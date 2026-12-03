@@ -1,10 +1,14 @@
--- 리전 시드 데이터. 앱이 시작될 때마다 실행된다.
+-- 리전 시드 데이터 (Flyway 반복 마이그레이션: 파일 이름이 R__ 로 시작)
+--
+-- 언제 실행되나: 버전 마이그레이션(V1, V2 ...)이 끝난 뒤, 이 파일 내용이 바뀌었을 때만 다시 실행된다.
+--   - 이 파일에서 이름/주소/enabled 를 고치고 앱을 재시작하면 DB 에도 반영된다.
+--   - 내용이 그대로면 재시작해도 실행하지 않는다.
 --
 -- 중복 방지 방법: INSERT ... ON DUPLICATE KEY UPDATE (upsert)
---   - (provider, code) 가 이미 있으면 INSERT 대신 UPDATE 를 한다.
---   - 서버를 재시작해도, WAS 2대가 동시에 실행해도 행이 늘어나지 않는다.
---     (판단 기준은 DB 의 UNIQUE 제약이므로 동시에 실행돼도 DB 가 막아 준다)
---   - 이 파일에서 이름/주소/enabled 를 고치고 재시작하면 DB 에도 반영된다.
+--   - (provider, code) 가 이미 있으면 INSERT 대신 UPDATE 를 한다. 그래서 다시 실행돼도 행이 늘지 않는다.
+--   - WAS 2대가 동시에 시작해도 Flyway 가 DB 락으로 한 대씩 차례로 처리한다.
+--   - 리전을 지울 때는 이 파일에서 줄을 빼지 말고 enabled 를 FALSE 로 바꾼다
+--     (이미 측정 결과가 그 리전을 가리키고 있어서 DELETE 할 수 없다).
 
 INSERT INTO regions (provider, code, name, endpoint_url, enabled)
 VALUES

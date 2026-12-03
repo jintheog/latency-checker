@@ -180,13 +180,13 @@ docker compose --profile app up -d --build   # http://localhost:8000
 
 ## 로드맵
 
-- [ ] Backend: region 도메인 + 시드 데이터
-- [ ] Backend: 측정 로직 + measurement API
-- [ ] Redis: 쿨다운, 결과 캐시, 스케줄러 락
-- [ ] Frontend: 메인 화면, 이력 그래프
-- [ ] GCP·Azure 엔드포인트 확보 — 현재 보류. 리전 고유 주소를 정하기 전까지 `data.sql`에서 `enabled = FALSE`로 두고, 화면 필터에서도 숨김
-- [ ] Docker Compose (로컬 / 서버별)
-- [ ] DB 마이그레이션 도구(Flyway) 도입 — **배포 전 필수**. 지금의 `schema.sql`(`CREATE TABLE IF NOT EXISTS`)은 이미 있는 테이블에 컬럼을 추가하지 못함
+- [x] Backend: region 도메인 + 시드 데이터
+- [x] Backend: 측정 로직 + measurement API
+- [x] Redis: 쿨다운, 결과 캐시, 스케줄러 락
+- [x] Frontend: 메인 화면, 이력 그래프
+- [ ] GCP·Azure 엔드포인트 확보 — 현재 보류. 리전 고유 주소를 정하기 전까지 `R__seed_regions.sql`에서 `enabled = FALSE`로 두고, 화면 필터에서도 숨김
+- [x] Docker Compose (로컬 / 서버별)
+- [x] DB 마이그레이션 도구(Flyway) 도입 — **배포 전 필수**. 테이블 변경은 `db/migration/V{번호}__설명.sql` 새 파일로 추가 (적용된 V 파일은 수정 금지), 리전 시드는 `R__seed_regions.sql`
 - [ ] Zadara 3-tier 배포
 - [ ] CI/CD (GitHub Actions)
 - [ ] (추가 기능) 사용자 브라우저 기준 측정

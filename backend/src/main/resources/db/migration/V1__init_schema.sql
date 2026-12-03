@@ -1,7 +1,13 @@
--- 앱이 시작될 때마다 실행된다.
--- IF NOT EXISTS 덕분에 테이블이 이미 있으면 아무것도 하지 않는다.
+-- V1: 처음 테이블 구조 (Flyway 버전 마이그레이션)
+--
+-- Flyway 가 DB 의 flyway_schema_history 테이블에 "V1 적용 완료"를 기록하고, 다시는 실행하지 않는다.
+-- 그래서 이 파일은 한 번 적용된 뒤에는 절대 고치지 않는다. (고치면 체크섬이 달라져 앱이 시작되지 않음)
+-- 테이블을 바꿀 일이 생기면 V2__설명.sql 처럼 새 파일을 만든다. 예: ALTER TABLE ... ADD COLUMN ...
+--
+-- 참고: Flyway 도입 전부터 있던 로컬 DB 는 이 파일을 실행하지 않고 "V1 까지 적용됨"(BASELINE)으로
+-- 한 번 표시해 두었다. 그 DB 는 이미 이 구조와 똑같았기 때문이다. 새 DB 는 이 파일부터 실행된다.
 
-CREATE TABLE IF NOT EXISTS regions (
+CREATE TABLE regions (
     id           BIGINT       NOT NULL AUTO_INCREMENT,
     provider     VARCHAR(20)  NOT NULL,              -- AWS / GCP / AZURE / ZADARA
     code         VARCHAR(50)  NOT NULL,              -- 예: ap-northeast-2
@@ -16,7 +22,7 @@ CREATE TABLE IF NOT EXISTS regions (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- 측정 1회 실행 기록. "버튼 한 번" 또는 "스케줄러 1회"가 한 줄이다.
-CREATE TABLE IF NOT EXISTS measurement_runs (
+CREATE TABLE measurement_runs (
     id           BIGINT       NOT NULL AUTO_INCREMENT,
     trigger_type VARCHAR(20)  NOT NULL,              -- MANUAL / SCHEDULED
     measured_by  VARCHAR(255) NOT NULL,              -- 측정한 WAS 의 hostname
@@ -28,7 +34,7 @@ CREATE TABLE IF NOT EXISTS measurement_runs (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- 실행 1회 안에서 리전 하나의 측정 결과. (실행 1 : 결과 N)
-CREATE TABLE IF NOT EXISTS measurement_results (
+CREATE TABLE measurement_results (
     id         BIGINT      NOT NULL AUTO_INCREMENT,
     run_id     BIGINT      NOT NULL,
     region_id  BIGINT      NOT NULL,

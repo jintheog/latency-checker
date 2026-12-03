@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 측정 대상 리전 하나 (예: AWS ap-northeast-2 Seoul).
- * 데이터는 data.sql 시드로 들어가므로, 애플리케이션 코드에서 새로 만들거나 수정하지 않는다.
+ * 데이터는 Flyway 시드(db/migration/R__seed_regions.sql)로 들어가므로, 애플리케이션 코드에서 새로 만들거나 수정하지 않는다.
  */
 @Entity
 @Table(

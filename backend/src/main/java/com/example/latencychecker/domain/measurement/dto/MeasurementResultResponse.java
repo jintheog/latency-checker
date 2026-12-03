@@ -13,8 +13,9 @@ public record MeasurementResultResponse(
         Provider provider,
         String code,
         String name,
-        Double latencyMs,
-        MeasurementStatus status
+        Double tcpMs,             // TCP 연결 시간 (정렬 기준)
+        Double latencyMs,         // HTTP 응답 시간 (참고값)
+        MeasurementStatus status  // HTTP 측정 상태
 ) {
     public static MeasurementResultResponse from(MeasurementResult result) {
         Region region = result.getRegion();
@@ -23,6 +24,7 @@ public record MeasurementResultResponse(
                 region.getProvider(),
                 region.getCode(),
                 region.getName(),
+                result.getTcpMs(),
                 result.getLatencyMs(),
                 result.getStatus()
         );

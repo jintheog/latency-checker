@@ -53,20 +53,24 @@ class LatencyProberTest {
     }
 
     @Test
-    void 응답이_오면_OK_이고_워밍업1회_측정3회_총4번_요청한다() {
+    void 응답이_오면_OK_이고_TCP와_HTTP_값이_모두_있다() {
         ProbeResult result = prober.probe(baseUrl() + "/fast");
 
         assertThat(result.status()).isEqualTo(MeasurementStatus.OK);
+        assertThat(result.tcpMs()).isNotNull().isGreaterThanOrEqualTo(0.0);
         assertThat(result.latencyMs()).isNotNull().isGreaterThanOrEqualTo(0.0);
+        // HTTP 요청은 워밍업 1회 + 측정 3회 = 4번. (TCP 측정은 연결만 하고 HTTP 요청은 보내지 않는다)
         assertThat(requestCount.get()).isEqualTo(4);
     }
 
     @Test
-    void 응답이_5초_넘게_안_오면_TIMEOUT() {
+    void 서버_응답이_5초_넘게_안_오면_HTTP는_TIMEOUT이지만_TCP_값은_남는다() {
         ProbeResult result = prober.probe(baseUrl() + "/slow");
 
+        // "네트워크는 정상인데 서버 응답이 문제"인 경우를 구분할 수 있다
         assertThat(result.status()).isEqualTo(MeasurementStatus.TIMEOUT);
         assertThat(result.latencyMs()).isNull();
+        assertThat(result.tcpMs()).isNotNull();
     }
 
     @Test
@@ -80,11 +84,15 @@ class LatencyProberTest {
 
         assertThat(result.status()).isEqualTo(MeasurementStatus.ERROR);
         assertThat(result.latencyMs()).isNull();
+        assertThat(result.tcpMs()).isNull();
     }
 
     @Test
     void 주소_형식이_잘못되면_ERROR() {
-        assertThat(prober.probe("not a url").status()).isEqualTo(MeasurementStatus.ERROR);
+        ProbeResult result = prober.probe("not a url");
+
+        assertThat(result.status()).isEqualTo(MeasurementStatus.ERROR);
+        assertThat(result.tcpMs()).isNull();
     }
 
     private String baseUrl() {

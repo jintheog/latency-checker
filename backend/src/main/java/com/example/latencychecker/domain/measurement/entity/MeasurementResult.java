@@ -39,17 +39,23 @@ public class MeasurementResult {
     @JoinColumn(name = "region_id", nullable = false)
     private Region region;
 
-    /** 평균 latency(ms). 실패했으면 null */
+    /** TCP 연결 시간 평균(ms). 실패했으면 null. 리전 비교·정렬 기준 */
+    @Column(name = "tcp_ms")
+    private Double tcpMs;
+
+    /** HTTP 응답 시간 평균(ms). 실패했으면 null. 서버 처리 시간이 포함된 참고값 */
     @Column(name = "latency_ms")
     private Double latencyMs;
 
+    /** HTTP 측정 결과 상태 */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private MeasurementStatus status;
 
-    MeasurementResult(MeasurementRun run, Region region, Double latencyMs, MeasurementStatus status) {
+    MeasurementResult(MeasurementRun run, Region region, Double tcpMs, Double latencyMs, MeasurementStatus status) {
         this.run = run;
         this.region = region;
+        this.tcpMs = tcpMs;
         this.latencyMs = latencyMs;
         this.status = status;
     }

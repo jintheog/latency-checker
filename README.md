@@ -28,7 +28,7 @@ Zadara 한국 리전에 배포한 서버에서 주요 클라우드 리전까지�
 
 ## 주요 기능
 
-- **즉시 측정**: 버튼 한 번으로 모든 리전을 동시에 측정하고, 빠른 순으로 정렬해 표시
+- **즉시 측정**: 버튼 한 번으로 모든 리전을 동시에 측정하고, TCP 연결 시간이 빠른 순으로 정렬해 표시 (HTTP 응답 시간도 함께 표시)
 - **클라우드별 필터**: AWS / GCP / Azure / Zadara 별로 결과 보기
 - **자동 측정**: 10분마다 백그라운드에서 측정해 이력 저장
 - **이력 그래프**: 리전별 시간대에 따른 latency 변화 확인
@@ -81,10 +81,24 @@ Zadara 한국 리전에 배포한 서버에서 주요 클라우드 리전까지�
 
 ## 측정 방식
 
-- `java.net.http.HttpClient`로 각 리전 엔드포인트에 **HTTP HEAD** 요청 (타임아웃 5초)
-- DNS 조회·TLS 연결 영향을 줄이기 위해 **워밍업 1회 후 3회 측정한 평균값** 사용
+리전마다 두 가지 값을 차례로 잽니다. 둘 다 **워밍업 1회 후 3회 측정한 평균값**이고, 타임아웃은 5초입니다.
+
+| 값 | 측정 방법 | 의미 |
+|---|---|---|
+| **TCP 연결 시간** (`tcp_ms`) | `java.net.Socket`으로 TCP 연결(3-way handshake)만 맺고 바로 닫음. DNS 조회는 미리 따로 해서 제외 | 순수 네트워크 왕복 시간에 가까움 → **리전 간 비교·정렬 기준** |
+| **HTTP 응답 시간** (`latency_ms`) | `java.net.http.HttpClient`로 **HTTP HEAD** 요청. 워밍업으로 맺은 연결을 재사용해 DNS·TLS 시간은 제외 | 네트워크 왕복 + **서버 처리 시간** |
+
+- 엔드포인트마다 서버 처리 시간이 다르기 때문에(예: DynamoDB vs EC2 API), HTTP 값만으로는 네트워크 거리를 공정하게 비교할 수 없습니다. 그래서 정렬은 TCP 기준으로 하고, HTTP 값은 참고용으로 함께 보여 줍니다. TCP 측정에 실패한 리전은 맨 뒤에 둡니다.
+- `status`(OK / TIMEOUT / ERROR)는 HTTP 결과 기준입니다. TCP는 성공했는데 HTTP가 실패하면 "네트워크는 정상, 서버 응답이 문제"로 볼 수 있습니다.
 - Java 21 **가상 스레드**로 모든 리전을 동시에 측정
 - ICMP ping은 클라우드 방화벽에서 막히는 경우가 많아 사용하지 않음
+
+### 엔드포인트 선정 기준
+
+- 해당 리전에 실제로 있는 **리전 고유 주소**만 사용합니다. (예: `dynamodb.ap-northeast-2.amazonaws.com`)
+- **CDN, Anycast, 글로벌 엔드포인트**처럼 사용자와 가까운 거점에서 연결을 받는 주소는 쓰지 않습니다.
+  이런 주소는 TCP 연결이 해당 리전이 아니라 가까운 거점에서 끝나서, 값이 실제보다 낮게 나옵니다.
+- 새 엔드포인트를 추가하면 다른 리전과 비교해 값이 거리에 맞는지 확인합니다. (예: 미국 리전인데 10ms 이하면 의심)
 
 ### 측정 대상 예시
 
@@ -114,7 +128,7 @@ Zadara 한국 리전에 배포한 서버에서 주요 클라우드 리전까지�
 |---|---|
 | `regions` | provider, code, name, endpoint_url, enabled |
 | `measurement_runs` | trigger_type (MANUAL / SCHEDULED), measured_by (서버 hostname), started_at, finished_at |
-| `measurement_results` | run_id, region_id, latency_ms, status (OK / TIMEOUT / ERROR) |
+| `measurement_results` | run_id, region_id, tcp_ms (TCP 연결 시간), latency_ms (HTTP 응답 시간), status (OK / TIMEOUT / ERROR) |
 
 `measured_by`에는 측정한 WAS의 hostname을 저장해, 로드밸런서가 요청을 두 서버에 나눠 보내는지도 확인할 수 있습니다.
 
@@ -152,6 +166,7 @@ com.example.latencychecker
 - [ ] Redis: 쿨다운, 결과 캐시, 스케줄러 락
 - [ ] Frontend: 메인 화면, 이력 그래프
 - [ ] Docker Compose (로컬 / 서버별)
+- [ ] DB 마이그레이션 도구(Flyway) 도입 — **배포 전 필수**. 지금의 `schema.sql`(`CREATE TABLE IF NOT EXISTS`)은 이미 있는 테이블에 컬럼을 추가하지 못함
 - [ ] Zadara 3-tier 배포
 - [ ] CI/CD (GitHub Actions)
 - [ ] (추가 기능) 사용자 브라우저 기준 측정

@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public record MeasurementHistoryResponse(
         Long runId,
         LocalDateTime measuredAt,
+        Double tcpMs,
         Double latencyMs,
         MeasurementStatus status,
         TriggerType triggerType,
@@ -23,6 +24,7 @@ public record MeasurementHistoryResponse(
         return new MeasurementHistoryResponse(
                 run.getId(),
                 run.getStartedAt(),
+                result.getTcpMs(),
                 result.getLatencyMs(),
                 result.getStatus(),
                 run.getTriggerType(),

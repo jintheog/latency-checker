@@ -61,7 +61,7 @@ public class MeasurementRun {
     }
 
     /** 리전 하나의 결과를 이 실행에 추가한다. (양쪽 연결을 한 곳에서 맞춰 준다) */
-    public void addResult(Region region, Double latencyMs, MeasurementStatus status) {
-        results.add(new MeasurementResult(this, region, latencyMs, status));
+    public void addResult(Region region, Double tcpMs, Double latencyMs, MeasurementStatus status) {
+        results.add(new MeasurementResult(this, region, tcpMs, latencyMs, status));
     }
 }

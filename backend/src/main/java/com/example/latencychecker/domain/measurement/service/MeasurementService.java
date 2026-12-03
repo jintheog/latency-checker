@@ -60,7 +60,7 @@ public class MeasurementService {
         MeasurementRun run = new MeasurementRun(triggerType, HOSTNAME, startedAt, finishedAt);
         for (int i = 0; i < regions.size(); i++) {
             ProbeResult probe = probes.get(i);
-            run.addResult(regions.get(i), probe.latencyMs(), probe.status());
+            run.addResult(regions.get(i), probe.tcpMs(), probe.latencyMs(), probe.status());
         }
         runRepository.save(run); // cascade 로 결과들도 함께, 하나의 트랜잭션으로 저장된다
 

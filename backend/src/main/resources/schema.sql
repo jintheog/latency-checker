@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS measurement_results (
     id         BIGINT      NOT NULL AUTO_INCREMENT,
     run_id     BIGINT      NOT NULL,
     region_id  BIGINT      NOT NULL,
-    latency_ms DOUBLE      NULL,                     -- 3회 평균(ms). 실패하면 NULL
+    tcp_ms     DOUBLE      NULL,                     -- TCP 연결 시간 3회 평균(ms). 실패하면 NULL (정렬 기준)
+    latency_ms DOUBLE      NULL,                     -- HTTP 응답 시간 3회 평균(ms). 실패하면 NULL
     status     VARCHAR(20) NOT NULL,                 -- OK / TIMEOUT / ERROR
     PRIMARY KEY (id),
     -- 리전별 이력 조회(WHERE region_id = ?)용 인덱스

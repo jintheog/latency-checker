@@ -1,0 +1,41 @@
+# Nginx 설정 템플릿
+# 컨테이너가 시작될 때 ${API_UPSTREAM} 이 환경변수 값으로 바뀐다. (예: "10.0.2.10:8080", "was:8080")
+#   - 서버: Internal LB 주소
+#   - 로컬: docker-compose 의 WAS 컨테이너 (was-1, was-2 가 같은 이름 "was" 를 공유)
+# 주의: 주소는 Nginx 가 시작할 때 한 번만 조회한다. LB 주소가 바뀌면 web 컨테이너를 재시작한다.
+
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # ---- API: WAS 로 프록시 ----
+    # 프론트는 항상 /api/... 상대 경로로 호출하므로, 여기서 WAS 로 넘겨 주기만 하면 된다.
+    location /api/ {
+        proxy_pass http://${API_UPSTREAM};
+
+        # WAS 가 원래 요청 정보를 알 수 있게 헤더를 붙인다
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # 즉시 측정(POST)은 느린 리전 때문에 수십 초 걸릴 수 있어 넉넉히 기다린다
+        proxy_connect_timeout 5s;
+        proxy_read_timeout    90s;
+    }
+
+    # ---- 정적 파일 (Next.js static export 결과) ----
+    location / {
+        # /history 요청 → history.html → history/ 순서로 찾고, 없으면 404
+        try_files $uri $uri.html $uri/ =404;
+    }
+
+    # 빌드 결과의 _next/static 파일은 이름에 해시가 붙어 있어 내용이 바뀌면 이름도 바뀐다 → 오래 캐시해도 안전
+    location /_next/static/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+}

@@ -154,11 +154,27 @@ com.example.latencychecker
 
 ## 로컬 실행
 
-> 구현 후 작성 예정
+```powershell
+Copy-Item .env.example .env        # 값 채우기
+
+# A) 개발: MySQL·Redis 만 컨테이너로, 백엔드·프론트는 직접 실행
+docker compose up -d
+cd backend;  .\gradlew bootRun     # http://localhost:8080
+cd frontend; npm run dev           # http://localhost:3000
+
+# B) 배포 모습 확인: web 1대 + was 2대 + MySQL + Redis 전부 컨테이너로
+docker compose --profile app up -d --build   # http://localhost:8000
+```
 
 ## 배포
 
-> 구현 후 작성 예정
+서버마다 `deploy/` 아래의 compose 파일 하나씩을 씁니다. 각 폴더에서 `.env.example`을 `.env`로 복사해 값을 채운 뒤 `docker compose up -d --build`로 실행합니다.
+
+| 서버 | 폴더 | 띄우는 것 | 열 포트 (보안 그룹) |
+|---|---|---|---|
+| web-1, web-2 | `deploy/web` | Nginx + 정적 빌드. `/api`는 `API_UPSTREAM`(Internal LB)으로 프록시 | 80 ← External LB |
+| was-1, was-2 | `deploy/was` | Spring Boot. 서버마다 `WAS_HOSTNAME`만 다르게 | 8080 ← Internal LB |
+| db | `deploy/db` | MySQL + Redis | 3306, 6379 ← WAS |
 
 ---
 

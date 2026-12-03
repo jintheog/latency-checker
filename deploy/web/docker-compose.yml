@@ -1,0 +1,20 @@
+# WEB 서버용 (Nginx + Next.js 정적 빌드). web-1, web-2 두 서버에서 똑같이 실행한다.
+#
+# 서버에서 실행 (저장소를 clone 한 뒤):
+#   cd deploy/web
+#   cp .env.example .env   # API_UPSTREAM 에 Internal LB 주소를 넣는다
+#   docker compose up -d --build
+#
+# 보안: 80 포트는 External LB 에서만 접속할 수 있게 보안 그룹에서 막는다.
+
+services:
+  web:
+    build: ../../frontend
+    image: latency-checker-web:local
+    container_name: latency-web
+    restart: unless-stopped
+    environment:
+      # /api 요청을 보낼 곳 = Internal LB (주소:포트)
+      API_UPSTREAM: ${API_UPSTREAM:?.env 에 API_UPSTREAM 을 넣으세요 (예 10.0.2.100:8080)}
+    ports:
+      - "80:80"

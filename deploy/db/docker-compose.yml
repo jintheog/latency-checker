@@ -1,0 +1,51 @@
+# DB 서버용 (MySQL + Redis)
+#
+# 서버에서 실행:
+#   cd deploy/db
+#   cp .env.example .env   # 값을 채운다
+#   docker compose up -d
+#
+# 보안: 3306, 6379 포트는 WAS 서버(was-1, was-2)에서만 접속할 수 있게
+#       zCompute 보안 그룹(Security Group)에서 막아야 한다. 외부에 열면 안 된다.
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: latency-mysql
+    restart: unless-stopped # 서버가 재부팅되거나 컨테이너가 죽으면 자동으로 다시 켠다
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env 에 MYSQL_ROOT_PASSWORD 를 넣으세요}
+      MYSQL_DATABASE: ${DB_NAME:?.env 에 DB_NAME 을 넣으세요}
+      MYSQL_USER: ${DB_USERNAME:?.env 에 DB_USERNAME 을 넣으세요}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?.env 에 DB_PASSWORD 를 넣으세요}
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql # 컨테이너를 지워도 데이터는 남는다
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: latency-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?.env 에 REDIS_PASSWORD 를 넣으세요}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-data:

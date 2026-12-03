@@ -16,6 +16,12 @@ import java.util.Arrays;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** 서비스 코드에서 직접 던진 예상 가능한 실패. 예: 리전 없음(404), 잘못된 기간(400) */
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBusiness(BusinessException e) {
+        return respond(e.getStatus(), e.getMessage());
+    }
+
     /** 요청 파라미터 타입이 맞지 않을 때. 예: /api/regions?provider=ORACLE */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {

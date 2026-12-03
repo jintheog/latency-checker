@@ -33,6 +33,12 @@ export function formatDateTime(timestamp: number): string {
   });
 }
 
+/** 화면 표시용 "18:05:12" (마지막 갱신 시각) */
+export function formatClock(date: Date): string {
+  // ko-KR 은 "18시 18분 33초"로 길게 나와서, "18:18:33" 을 주는 sv-SE 형식을 쓴다
+  return date.toLocaleTimeString("sv-SE", { timeZone: SEOUL });
+}
+
 /** 숫자 ms 를 "12.3 ms" 로. null 이면 "—" (측정 실패) */
 export function formatMs(value: number | null): string {
   return value == null ? "—" : `${value.toFixed(1)} ms`;

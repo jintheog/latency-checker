@@ -230,3 +230,20 @@ summary {
   color: var(--text-muted);
   font-size: 13px;
 }
+
+.warn {
+  color: var(--warn);
+}
+
+/* 결과 표 위: 정렬 버튼 + 설명 한 줄 */
+.table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0 4px;
+}
+
+.legend-text {
+  margin: 0;
+}

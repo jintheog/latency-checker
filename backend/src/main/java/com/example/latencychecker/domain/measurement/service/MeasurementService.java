@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -103,9 +103,9 @@ public class MeasurementService {
                 .filter(region -> region.getEndpointUrl() != null && !region.getEndpointUrl().isBlank())
                 .toList();
 
-        LocalDateTime startedAt = LocalDateTime.now();
+        Instant startedAt = Instant.now();
         List<ProbeResult> probes = probeAll(regions);
-        LocalDateTime finishedAt = LocalDateTime.now();
+        Instant finishedAt = Instant.now();
 
         MeasurementRun run = new MeasurementRun(triggerType, ServerInfo.hostname(), startedAt, finishedAt);
         for (int i = 0; i < regions.size(); i++) {
@@ -173,9 +173,9 @@ public class MeasurementService {
      * @param to   null 이면 지금
      */
     @Transactional(readOnly = true)
-    public List<MeasurementHistoryResponse> getHistory(Long regionId, LocalDateTime from, LocalDateTime to) {
-        LocalDateTime end = (to != null) ? to : LocalDateTime.now();
-        LocalDateTime start = (from != null) ? from : end.minus(DEFAULT_HISTORY_RANGE);
+    public List<MeasurementHistoryResponse> getHistory(Long regionId, Instant from, Instant to) {
+        Instant end = (to != null) ? to : Instant.now();
+        Instant start = (from != null) ? from : end.minus(DEFAULT_HISTORY_RANGE);
 
         if (!start.isBefore(end)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "from 은 to 보다 이전 시각이어야 합니다.");

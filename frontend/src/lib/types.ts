@@ -40,7 +40,7 @@ export type MeasurementRun = {
   runId: number;
   triggerType: TriggerType;
   measuredBy: string;
-  /** 서버(한국 시간) 기준 "2026-12-03T10:00:00" 형식. 시간대 표시는 없다. */
+  /** UTC 시각. "2026-12-03T01:00:00Z" 형식 (끝의 Z = UTC). 화면에서는 한국 시간으로 바꿔 보여 준다. */
   startedAt: string;
   finishedAt: string;
   /** 이미 TCP 빠른 순으로 정렬되어 온다 */
@@ -50,6 +50,7 @@ export type MeasurementRun = {
 /** MeasurementHistoryResponse.java — 이력 그래프의 점 하나 */
 export type HistoryPoint = {
   runId: number;
+  /** UTC 시각. startedAt 과 같은 형식 */
   measuredAt: string;
   tcpMs: number | null;
   latencyMs: number | null;

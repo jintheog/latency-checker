@@ -5,14 +5,14 @@ import com.example.latencychecker.domain.measurement.entity.MeasurementRun;
 import com.example.latencychecker.domain.measurement.entity.MeasurementStatus;
 import com.example.latencychecker.domain.measurement.entity.TriggerType;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * 이력 그래프의 점 하나. (x = measuredAt, y = latencyMs)
  */
 public record MeasurementHistoryResponse(
         Long runId,
-        LocalDateTime measuredAt,
+        Instant measuredAt,
         Double tcpMs,
         Double latencyMs,
         MeasurementStatus status,

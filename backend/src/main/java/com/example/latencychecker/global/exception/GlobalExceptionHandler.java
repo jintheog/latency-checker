@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.time.Instant;
 import java.util.Arrays;
 
 /**
@@ -38,6 +39,8 @@ public class GlobalExceptionHandler {
         Class<?> type = e.getRequiredType();
         if (type != null && type.isEnum()) {
             message += " (가능한 값: " + Arrays.toString(type.getEnumConstants()) + ")";
+        } else if (type == Instant.class) {
+            message += " (시간대가 붙은 ISO-8601 형식이어야 합니다. 예: 2026-12-03T00:00:00Z 또는 2026-12-03T09:00:00+09:00)";
         }
         return respond(HttpStatus.BAD_REQUEST, message);
     }

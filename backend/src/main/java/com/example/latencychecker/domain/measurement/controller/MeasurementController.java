@@ -4,7 +4,6 @@ import com.example.latencychecker.domain.measurement.dto.MeasurementHistoryRespo
 import com.example.latencychecker.domain.measurement.dto.MeasurementRunResponse;
 import com.example.latencychecker.domain.measurement.service.MeasurementService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -40,14 +39,19 @@ public class MeasurementController {
     }
 
     /**
-     * GET /api/measurements/history?regionId=1&from=2026-12-03T00:00:00&to=2026-12-04T00:00:00
-     * from, to 는 생략 가능 (기본: 최근 24시간). 형식은 ISO-8601 (yyyy-MM-ddTHH:mm:ss)
+     * GET /api/measurements/history?regionId=1&from=2026-12-02T15:00:00Z&to=2026-12-03T15:00:00Z
+     * from, to 는 생략 가능 (기본: 최근 24시간).
+     *
+     * 형식: 시간대가 붙은 ISO-8601. 시간대가 없으면 어느 나라 시각인지 알 수 없으므로 400 으로 거절한다.
+     *   - UTC:    2026-12-03T00:00:00Z
+     *   - 오프셋: 2026-12-03T09:00:00+09:00  (URL 에서는 + 를 %2B 로 써야 한다)
+     * Instant 타입은 Spring 이 위 두 형식을 모두 읽어서 "세계 공통의 한 순간"으로 바꿔 준다.
      */
     @GetMapping("/history")
     public List<MeasurementHistoryResponse> getHistory(
             @RequestParam Long regionId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
+            @RequestParam(required = false) Instant from,
+            @RequestParam(required = false) Instant to
     ) {
         return measurementService.getHistory(regionId, from, to);
     }

@@ -4,7 +4,7 @@ import com.example.latencychecker.domain.measurement.entity.MeasurementResult;
 import com.example.latencychecker.domain.measurement.entity.MeasurementRun;
 import com.example.latencychecker.domain.measurement.entity.TriggerType;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 
@@ -20,8 +20,8 @@ public record MeasurementRunResponse(
         Long runId,
         TriggerType triggerType,
         String measuredBy,
-        LocalDateTime startedAt,
-        LocalDateTime finishedAt,
+        Instant startedAt,
+        Instant finishedAt,
         List<MeasurementResultResponse> results
 ) {
     /** 1순위: tcpMs 빠른 순 (null 은 맨 뒤) / 2순위(tcpMs 가 같거나 둘 다 null 일 때): latencyMs 빠른 순 */

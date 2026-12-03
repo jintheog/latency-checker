@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS measurement_runs (
     id           BIGINT       NOT NULL AUTO_INCREMENT,
     trigger_type VARCHAR(20)  NOT NULL,              -- MANUAL / SCHEDULED
     measured_by  VARCHAR(255) NOT NULL,              -- 측정한 WAS 의 hostname
-    started_at   DATETIME(6)  NOT NULL,
-    finished_at  DATETIME(6)  NOT NULL,
+    started_at   DATETIME(6)  NOT NULL,              -- UTC (앱 전체에서 DB 시각은 UTC 로 저장)
+    finished_at  DATETIME(6)  NOT NULL,              -- UTC
     PRIMARY KEY (id),
     -- "가장 최근 실행", "기간별 이력" 조회를 빠르게 하기 위한 인덱스
     INDEX idx_measurement_runs_started_at (started_at)

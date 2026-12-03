@@ -12,8 +12,13 @@ spring:
       - optional:file:../.env[.properties]
 
   # DB 접속 정보는 전부 환경변수로 받는다 (하드코딩 금지)
+  # 시간대: DB 의 DATETIME 컬럼은 전부 UTC 로 저장한다.
+  #   - connectionTimeZone=UTC: JDBC 드라이버가 시각을 UTC 로 주고받는다
+  #   - forceConnectionTimeZoneToSession=true: MySQL 접속 세션의 시간대도 UTC 로 맞춘다
+  #     (CURRENT_TIMESTAMP 같은 DB 기본값도 UTC 로 들어가게 하기 위함)
+  #   서버(JVM)나 MySQL 의 시간대가 무엇이든 결과가 같아진다.
   datasource:
-    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
@@ -39,6 +44,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        # Hibernate 가 시각(Instant)을 DB 에 쓰고 읽을 때 UTC 기준으로 변환한다
+        jdbc:
+          time_zone: UTC
 
 server:
   # 로컬에서 WAS 2대를 흉내 낼 때 SERVER_PORT=8081 처럼 바꿔서 하나 더 띄울 수 있다.

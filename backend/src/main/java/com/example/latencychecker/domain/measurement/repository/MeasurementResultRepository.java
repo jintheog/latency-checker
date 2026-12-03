@@ -5,7 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -38,6 +38,6 @@ public interface MeasurementResultRepository extends JpaRepository<MeasurementRe
             order by run.startedAt asc
             """)
     List<MeasurementResult> findHistory(@Param("regionId") Long regionId,
-                                        @Param("from") LocalDateTime from,
-                                        @Param("to") LocalDateTime to);
+                                        @Param("from") Instant from,
+                                        @Param("to") Instant to);
 }

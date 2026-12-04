@@ -16,3 +16,9 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
